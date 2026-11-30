@@ -50,6 +50,7 @@
     "typescript": "^5.9.3"
   },
   "overrides": {
+    "stream-json": "^3.9.0",
     "tmp": ">=0.2.7",
     "sequelize": {
       "uuid": "^11.1.1"
@@ -57,8 +58,12 @@
   },
   "pnpm": {
     "overrides": {
+      "stream-json": "^3.9.0",
       "tmp": ">=0.2.7",
       "sequelize>uuid": "^11.1.1"
+    },
+    "patchedDependencies": {
+      "@defillama/sdk@5.0.252": "patches/@defillama__sdk@5.0.252.patch"
     }
   }
 }

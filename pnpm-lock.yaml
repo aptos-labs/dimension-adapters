@@ -5,8 +5,14 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
+  stream-json: ^3.9.0
   tmp: '>=0.2.7'
   sequelize>uuid: ^11.1.1
+
+patchedDependencies:
+  '@defillama/sdk@5.0.252':
+    hash: 4ec0cd4a63f0e77640edbb3a265bc70ee5bf2daa7465c347fd64e6022cdb7441
+    path: patches/@defillama__sdk@5.0.252.patch
 
 importers:
 
@@ -17,7 +23,7 @@ importers:
         version: 1.25.0
       '@defillama/sdk':
         specifier: 5.0.252
-        version: 5.0.252(typescript@5.9.3)
+        version: 5.0.252(patch_hash=4ec0cd4a63f0e77640edbb3a265bc70ee5bf2daa7465c347fd64e6022cdb7441)(typescript@5.9.3)
       '@supercharge/promise-pool':
         specifier: ^3.3.0
         version: 3.3.0
@@ -1043,11 +1049,11 @@ packages:
     resolution: {integrity: sha512-UcjcJOWknrNkF6PLX83qcHM6KHgVKNkV62Y8a5uYDVv9ydGQVwAHMKqHdJje1VTWpljG0WYpCDhrCdAOYH4TWg==}
     engines: {node: '>= 10.x'}
 
-  stream-chain@2.2.5:
-    resolution: {integrity: sha512-1TJmBx6aSWqZ4tx7aTpBDXK0/e2hhcNSTV8+CbFJtDjbb+I1mZ8lHit0Grw9GRT+6JbIrrDd8esncgBi8aBXGA==}
+  stream-chain@4.4.2:
+    resolution: {integrity: sha512-6WQtf7XW70N8/IXV4DfpTswi0VHTahsB0nO5UlLGp5HarJN+Q7VHT5HvBMlH9x0x77e+kJFnQkhkCdvFkwv2Vw==}
 
-  stream-json@1.9.1:
-    resolution: {integrity: sha512-uWkjJ+2Nt/LO9Z/JyKZbMusL8Dkh97uUBTv3AJQ74y07lVahLY4eEFsPsE97pxYBwr8nnjMAIch5eqI0gPShyw==}
+  stream-json@3.9.0:
+    resolution: {integrity: sha512-kL2w6owYCdzCRApK9/9HI7Vgrd+0iWE5tTGc8P/AS2AdPoHcFTQwUek66sbMpfaX73lgHvDN+u1AoRC/dzB1Hw==}
 
   string-width@2.1.1:
     resolution: {integrity: sha512-nOqH59deCq9SRHlxq1Aw85Jnt4w6KvLKqWVik6oA9ZklXLNIOlqg4F2yrT1MVaTjAqvVwdfeZ7w7aCvJD7ugkw==}
@@ -1432,7 +1438,7 @@ snapshots:
     dependencies:
       '@jridgewell/trace-mapping': 0.3.9
 
-  '@defillama/sdk@5.0.252(typescript@5.9.3)':
+  '@defillama/sdk@5.0.252(patch_hash=4ec0cd4a63f0e77640edbb3a265bc70ee5bf2daa7465c347fd64e6022cdb7441)(typescript@5.9.3)':
     dependencies:
       '@aws-sdk/client-s3': 3.1169.0
       '@elastic/elasticsearch': 8.19.2
@@ -1440,7 +1446,7 @@ snapshots:
       axios: 1.21.1
       ethers: 6.17.0
       p-limit: 3.1.0
-      stream-json: 1.9.1
+      stream-json: 3.9.0
       tron-format-address: 0.1.12
       viem: 2.57.20(typescript@5.9.3)
     transitivePeerDependencies:
@@ -2210,11 +2216,11 @@ snapshots:
 
   split2@4.2.0: {}
 
-  stream-chain@2.2.5: {}
+  stream-chain@4.4.2: {}
 
-  stream-json@1.9.1:
+  stream-json@3.9.0:
     dependencies:
-      stream-chain: 2.2.5
+      stream-chain: 4.4.2
 
   string-width@2.1.1:
     dependencies:
