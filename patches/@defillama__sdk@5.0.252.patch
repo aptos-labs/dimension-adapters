@@ -1,0 +1,63 @@
+diff --git a/build/util/indexer.compatibility.js b/build/util/indexer.compatibility.js
+index 851f625888c5963f3f7e31ab6f9dac31d6314d6b..f30167e603cfa0c6e8f88af5eb0a2eb9432c49ca 100644
+--- a/build/util/indexer.compatibility.js
++++ b/build/util/indexer.compatibility.js
+@@ -7,8 +7,6 @@ exports.normalizeV4Row = normalizeV4Row;
+ exports.parseTransferResponse = parseTransferResponse;
+ const stream_1 = require("stream");
+ const promises_1 = require("stream/promises");
+-const stream_json_1 = require("stream-json");
+-const Assembler_1 = __importDefault(require("stream-json/Assembler"));
+ const numericFields = {
+     logs: ["chain", "block_number", "log_index"],
+     transfers: ["chain", "block_number", "log_index", "value", "id"],
+@@ -52,9 +50,13 @@ function normalizeV4Row(row, kind) {
+ }
+ /** Capture an unquoted UInt256 id before JSON.parse can round it. */
+ async function parseTransferResponse(text) {
+-    const assembler = new Assembler_1.default();
++    const [{ parserStream }, { default: Assembler }] = await Promise.all([
++        import("stream-json"),
++        import("stream-json/assembler.js"),
++    ]);
++    const assembler = new Assembler();
+     // Assembler only needs packed values, not intermediate string/number chunks.
+-    await (0, promises_1.pipeline)(stream_1.Readable.from([text]), (0, stream_json_1.parser)({ streamValues: false }), async (tokens) => {
++    await (0, promises_1.pipeline)(stream_1.Readable.from([text]), parserStream({ streamValues: false }), async (tokens) => {
+         for await (const token of tokens) {
+             assembler.consume(token.name === "numberValue" && assembler.key === "id"
+                 ? { name: "stringValue", value: token.value } : token);
+diff --git a/build/util/indexer.js b/build/util/indexer.js
+index 41bd54ef8ed6712ed8f7a9432e32ea47908d092d..93d8874d23c396cbedfdc3e42825f9cba16b478c 100644
+--- a/build/util/indexer.js
++++ b/build/util/indexer.js
+@@ -16,9 +16,6 @@ const http_1 = __importDefault(require("http"));
+ const https_1 = __importDefault(require("https"));
+ const p_limit_1 = __importDefault(require("p-limit"));
+ const promises_1 = require("stream/promises");
+-const stream_json_1 = require("stream-json");
+-const Pick_1 = require("stream-json/filters/Pick");
+-const StreamArray_1 = require("stream-json/streamers/StreamArray");
+ const _1 = require(".");
+ const blocks_1 = require("./blocks");
+ const common_1 = require("./common");
+@@ -310,13 +307,18 @@ async function streamLogs(opts) {
+     let stopped = false;
+     let processingError;
+     try {
++        const [{ parserStream }, { pick }, { streamArray }] = await Promise.all([
++            import("stream-json"),
++            import("stream-json/filters/pick.js"),
++            import("stream-json/streamers/stream-array.js"),
++        ]);
+         await (0, promises_1.pipeline)(res.data, async function* (source) {
+             for await (const chunk of source) {
+                 bytesReceived += chunk.length;
+                 onChunkStats === null || onChunkStats === void 0 ? void 0 : onChunkStats({ chunkSize: chunk.length, bytesReceived, itemsProcessed });
+                 yield chunk;
+             }
+-        }, (0, stream_json_1.parser)(), (0, Pick_1.pick)({ filter: "logs" }), (0, StreamArray_1.streamArray)(), async (source) => {
++        }, parserStream(), pick.asStream({ filter: "logs" }), streamArray.asStream(), async (source) => {
+             for await (const { value } of source) {
+                 try {
+                     await onItem(value);
